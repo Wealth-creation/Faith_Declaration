@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faithful Declarations - Compassionate Prayer Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+    <!-- App Container -->
+    <div class="max-w-md mx-auto bg-slate-800 min-h-screen shadow-2xl flex flex-col justify-between relative overflow-hidden">
+        
+        <!-- Header -->
+        <header class="p-6 bg-slate-800/90 backdrop-blur border-b border-slate-700/50 sticky top-0 z-10">
+            <h1 class="text-xl font-bold text-amber-400 flex items-center gap-2">
+                <i class="fa-solid fa-hands-praying"></i> Faithful Declarations
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">Scripture-infused prayers for every stage of life</p>
+            
+            <!-- Quick Target Audience Tags -->
+            <div class="flex gap-1.5 overflow-x-auto mt-3 pb-1 text-[10px] whitespace-nowrap scrollbar-none">
+                <span class="bg-slate-900 px-2 py-1 rounded-md text-amber-300 border border-amber-500/20">Students</span>
+                <span class="bg-slate-900 px-2 py-1 rounded-md text-amber-300 border border-amber-500/20">Job Seekers</span>
+                <span class="bg-slate-900 px-2 py-1 rounded-md text-amber-300 border border-amber-500/20">Singles</span>
+                <span class="bg-slate-900 px-2 py-1 rounded-md text-amber-300 border border-amber-500/20">Gogos & Khulus</span>
+                <span class="bg-slate-900 px-2 py-1 rounded-md text-amber-300 border border-amber-500/20">Entrepreneurs</span>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="mt-4 relative">
+                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search topics (e.g., NSFAS, job, fear, family)..." 
+                       class="w-full bg-slate-950 text-slate-200 pl-10 pr-4 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-500 text-sm transition-all">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-500 text-sm"></i>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="p-6 flex-1 overflow-y-auto">
+            
+            <!-- View 1: Main Category Selection (Tier 1) -->
+            <div id="tier1View" class="space-y-3">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Select Your Focus Area</h2>
+                <!-- Dynamic insertion -->
+            </div>
+
+            <!-- View 2: Sub-Category Selection (Tier 2) -->
+            <div id="tier2View" class="hidden space-y-3">
+                <button onclick="goBackToTier1()" class="text-xs text-amber-400 font-medium flex items-center gap-1 mb-4 hover:underline">
+                    <i class="fa-solid fa-arrow-left"></i> Back to areas
+                </button>
+                <h2 id="tier2Title" class="text-base font-bold text-slate-200 mb-2"></h2>
+                <div id="tier2List" class="space-y-2"></div>
+            </div>
+
+            <!-- View 3: Sub-Sub-Category Selection (Tier 3) -->
+            <div id="tier3View" class="hidden space-y-3">
+                <button onclick="goBackToTier2()" class="text-xs text-amber-400 font-medium flex items-center gap-1 mb-4 hover:underline">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </button>
+                <h2 id="tier3Title" class="text-base font-bold text-slate-200 mb-2"></h2>
+                <div id="tier3List" class="space-y-2"></div>
+            </div>
+
+            <!-- View 4: Prayer Display Screen -->
+            <div id="prayerView" class="hidden space-y-4">
+                <button onclick="goBackToTier3()" id="prayerBackButton" class="text-xs text-amber-400 font-medium flex items-center gap-1 mb-2 hover:underline">
+                    <i class="fa-solid fa-arrow-left"></i> Back to topics
+                </button>
+                
+                <div class="bg-slate-950/50 border border-slate-700/50 rounded-2xl p-6 relative">
+                    <div class="text-xs text-amber-500 font-bold uppercase tracking-widest mb-1" id="prayerMeta"></div>
+                    <h3 class="text-lg font-bold text-slate-100 mb-4" id="prayerTitle"></h3>
+                    
+                    <!-- Audio/Voice Controls -->
+                    <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 p-3 rounded-xl mb-6">
+                        <button onclick="toggleSpeech()" id="playBtn" class="w-10 h-10 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center transition-all shadow-lg shadow-amber-500/20">
+                            <i id="playIcon" class="fa-solid fa-play ml-0.5"></i>
+                        </button>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-300" id="audioStatus">Listen to Audio Prayer</p>
+                            <p class="text-[10px] text-slate-500">Paced for reflective, spoken meditation</p>
+                        </div>
+                    </div>
+
+                    <!-- Prayer Text Body -->
+                    <p class="text-slate-300 leading-relaxed text-base italic space-y-4" id="prayerText"></p>
+                </div>
+            </div>
+
+            <!-- Search Results Floating Panel -->
+            <div id="searchResultsView" class="hidden space-y-3">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Search Results</h2>
+                    <button onclick="clearSearch()" class="text-xs text-slate-500 hover:text-slate-300">Clear</button>
+                </div>
+                <div id="searchResultsList" class="space-y-2"></div>
+            </div>
+
+        </main>
+
+        <!-- Footer / Safety Guardrail Disclaimer -->
+        <footer class="p-4 bg-slate-900 border-t border-slate-800 text-center text-[10px] text-slate-500">
+            This tool adapts scripture into personal, faith-filled declarations. It contains no copyrighted textbook phrasing.
+        </footer>
+    </div>
+
+    <!-- Application Script Engine -->
+    <script>
+        // Expanded 3-Tier Database tracking South African life dimensions natively
+        const database = [
+            {
+                id: "students_youth",
+                name: "Student Life & Youth",
+                icon: "fa-graduation-cap",
+                subgroups: [
+                    {
+                        id: "academic_pressures",
+                        name: "Academic & Funding Pressures",
+                        subs: [
+                            {
+                                id: "nsfas_provision",
+                                name: "Anxiety Over Funding & NSFAS",
+                                references: "Philippians 4:6, Psalm 23:1",
+                                text: "Father, I bring my student financial status before You. I refuse to let panic consume me regarding allowances, funding, or registration fees. Your Word says the Lord is my shepherd and I shall not lack. I declare that every administrative delay must bow to Your favor, and You will make a way where there seems to be no way. I protect my mind from worry and focus on my studies, trusting You to supply my physical needs. Amen."
+                            },
+                            {
+                                id: "exam_anxiety",
+                                name: "Exam Stress & Focus",
+                                references: "2 Timothy 1:7, James 1:5",
+                                text: "Lord, as I sit down to prepare for and write these assessments, I cast off the spirit of confusion and failure. You have given me a spirit of power, love, and a sound mind. I declare that my memory is sharp, my understanding is deep, and the wisdom of God guides my pen. I will not freeze or forget, for my mind is anchored in Your peace. Amen."
+                            }
+                        ]
+                    },
+                    {
+                        id: "youth_protection",
+                        name: "Troubled & Vulnerable Youth",
+                        subs: [
+                            {
+                                id: "peer_pressure",
+                                name: "Overcoming Negative Peer Environments",
+                                references: "Psalm 1:1, Proverbs 4:23",
+                                text: "Heavenly Father, shield my heart from the destructive patterns in my neighborhood or campus. Give me the courage to walk away from substances, crime, and toxic relationships that seek to steal my future. I guard my heart above all else, for out of it flow the springs of life. Direct my steps toward peers who build me up and inspire destiny, not compromise. Amen."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "employment_business",
+                name: "Job Seekers & Business Owners",
+                icon: "fa-briefcase",
+                subgroups: [
+                    {
+                        id: "unemployed_hope",
+                        name: "The Hopeful Job Seeker",
+                        subs: [
+                            {
+                                id: "rejection_fatigue",
+                                name: "Overcoming Job Rejection Fatigue",
+                                references: "Galatians 6:9, Jeremiah 29:11",
+                                text: "Father, the job hunt has been long and exhausting, but I refuse to grow weary in doing good. I declare that my value does not come from a rejection letter or an empty inbox. You have plans to prosper me, not to harm me—plans to give me hope and a future. I break the spirit of hopelessness over my life. The right door is opening, my CV will land in the right hands, and Your favor will set me apart. Amen."
+                            }
+                        ]
+                    },
+                    {
+                        id: "business_owners",
+                        name: "Business Owners & Integrity",
+                        subs: [
+                            {
+                                id: "economic_storms",
+                                name: "Navigating Tough Economic Storms",
+                                references: "Proverbs 3:5-6, Isaiah 48:17",
+                                text: "Lord, I commit my business enterprise into Your hands. In an unpredictable economy, You are my stability. I choose not to lean on my own understanding, but to acknowledge You in every transaction and strategy. You are the Lord who teaches me how to profit and leads me in the way I should go. Grant me creative avenues, protect my cash flow, and bring customers who value our work. Amen."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "family_singles",
+                name: "Singles & Grandparents",
+                icon: "fa-people-roof",
+                subgroups: [
+                    {
+                        id: "singles_walk",
+                        name: "The Content Single",
+                        subs: [
+                            {
+                                id: "loneliness_identity",
+                                name: "Identity Beyond Relationship Status",
+                                references: "Psalm 139:14, Isaiah 43:1",
+                                text: "Father, I celebrate who You created me to be in this season. I am fearfully and wonderfully made, and my completeness is found in You, not in a relationship status. I banish the ache of loneliness and replace it with purpose. I use this time to build my character, my dreams, and my relationship with You, knowing that You hold my timeline perfectly in Your hands. Amen."
+                            }
+                        ]
+                    },
+                    {
+                        id: "grandparents_gogos",
+                        name: "Grandparents, Gogos & Khulus",
+                        subs: [
+                            {
+                                id: "family_covering",
+                                name: "Spiritual Covering for Grandchildren",
+                                references: "Isaiah 54:13, Psalm 91:11",
+                                text: "Lord, I lift up my grandchildren and the children in my house today. In a world full of danger and distraction, I declare that all my children shall be taught by the Lord, and great shall be their peace. I activate Psalm 91 over them: You give Your angels charge over them to keep them in all their ways. They will live to fulfill their days and bring honor to our family line. Amen."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "emotional_healing",
+                name: "Fearful, Doubtful & Hopeless",
+                icon: "fa-heart-crack",
+                subgroups: [
+                    {
+                        id: "crisis_faith",
+                        name: "Crisis of Faith & Mind",
+                        subs: [
+                            {
+                                id: "shattered_hope",
+                                name: "Restoring Broken Hope",
+                                references: "Psalm 34:18, Psalm 42:11",
+                                text: "Father, my heart feels heavy and broken, but Your Word promises that You are close to the brokenhearted and save those crushed in spirit. Why am I downcast, O my soul? I choose to put my hope in God once again. I command the dark clouds of depression and hopelessness to lift. I speak life into my situation. Tomorrow will be brighter because Your mercies are brand new every morning. Amen."
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // State Tracking variables
+        let currentTier1 = null;
+        let currentTier2 = null;
+        let currentSelectedPrayer = null;
+        let synth = window.speechSynthesis;
+        let utterance = null;
+        let isPlaying = false;
+
+        window.onload = () => { renderTier1(); };
+
+        function switchView(viewId) {
+            ['tier1View', 'tier2View', 'tier3View', 'prayerView', 'searchResultsView'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+
+        // Tier 1: Main View
+        function renderTier1() {
+            const container = document.getElementById('tier1View');
+            container.innerHTML = `<h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Select Your Focus Area</h2>`;
+            database.forEach(group => {
+                container.innerHTML += `
+                    <button onclick="selectTier1('${group.id}')" class="w-full bg-slate-800 hover:bg-slate-750 border border-slate-700/60 p-4 rounded-xl text-left flex items-center justify-between transition-all group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-slate-900 flex items-center justify-center text-amber-400 group-hover:bg-amber-500 group-hover:text-slate-950 transition-all">
+                                <i class="fa-solid ${group.icon}"></i>
+                            </div>
+                            <span class="font-medium text-slate-200">${group.name}</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-500 text-xs group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                `;
+            });
+            switchView('tier1View');
+        }
+
+        // Tier 2: Selection handler
+        function selectTier1(id) {
+            currentTier1 = database.find(g => g.id === id);
+            document.getElementById('tier2Title').innerText = currentTier1.name;
+            const listContainer = document.getElementById('tier2List');
+            listContainer.innerHTML = '';
+            
+            currentTier1.subgroups.forEach(sub => {
+                listContainer.innerHTML += `
+                    <button onclick="selectTier2('${sub.id}')" class="w-full bg-slate-900/50 hover:bg-slate-900 border border-slate-800 p-4 rounded-xl text-left flex items-center justify-between transition-all">
+                        <span class="text-sm font-medium text-slate-300">${sub.name}</span>
+                        <i class="fa-solid fa-chevron-right text-slate-600 text-xs"></i>
+                    </button>
+                `;
+            });
+            switchView('tier2View');
+        }
+
+        // Tier 3: Selection handler
+        function selectTier2(subId) {
+            currentTier2 = currentTier1.subgroups.find(s => s.id === subId);
+            document.getElementById('tier3Title').innerText = currentTier2.name;
+            const listContainer = document.getElementById('tier3List');
+            listContainer.innerHTML = '';
+
+            currentTier2.subs.forEach(item => {
+                listContainer.innerHTML += `
+                    <button onclick="displayPrayer('${item.id}', false)" class="w-full bg-slate-900/50 hover:bg-slate-900 border border-slate-800 p-4 rounded-xl text-left flex items-center justify-between transition-all">
+                        <div>
+                            <p class="text-sm font-medium text-slate-200">${item.name}</p>
+                            <p class="text-[10px] text-slate-500 mt-1">Scriptural Anchors: ${item.references}</p>
+                        </div>
+                        <i class="fa-solid fa-hands-praying text-amber-600 text-sm"></i>
+                    </button>
+                `;
+            });
+            switchView('tier3View');
+        }
+
+        // Final Layer: Display Structured Prayer
+        function displayPrayer(itemId, isFromSearch = false) {
+            stopSpeech();
+            let prayerObj = null;
+
+            if (isFromSearch) {
+                database.forEach(g => g.subgroups.forEach(sg => sg.subs.forEach(s => {
+                    if (s.id === itemId) prayerObj = { item: s, groupName: g.name, subName: sg.name };
+                })));
+                document.getElementById('prayerBackButton').setAttribute('onclick', 'switchView(\'searchResultsView\')');
+            } else {
+                let s = currentTier2.subs.find(i => i.id === itemId);
+                prayerObj = { item: s, groupName: currentTier1.name, subName: currentTier2.name };
+                document.getElementById('prayerBackButton').setAttribute('onclick', 'goBackToTier3()');
+            }
+
+            currentSelectedPrayer = prayerObj.item;
+            
+            document.getElementById('prayerMeta').innerText = `${prayerObj.groupName} > ${prayerObj.subName}`;
+            document.getElementById('prayerTitle').innerText = prayerObj.item.name;
+            
+            let formattedText = prayerObj.item.text;
+            prayerObj.item.references.split(', ').forEach(ref => {
+                formattedText = formattedText.replace(ref, `<strong class="text-amber-400 font-semibold">${ref}</strong>`);
+            });
+            
+            document.getElementById('prayerText').innerHTML = formattedText;
+            switchView('prayerView');
+        }
+
+        function goBackToTier1() { stopSpeech(); renderTier1(); }
+        function goBackToTier2() { stopSpeech(); selectTier1(currentTier1.id); }
+        function goBackToTier3() { stopSpeech(); selectTier2(currentTier2.id); }
+
+        // Search Engine
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!query) {
+                if (currentTier1) selectTier1(currentTier1.id); else renderTier1();
+                return;
+            }
+
+            const resultsContainer = document.getElementById('searchResultsList');
+            resultsContainer.innerHTML = '';
+            let count = 0;
+
+            database.forEach(g => {
+                g.subgroups.forEach(sg => {
+                    sg.subs.forEach(s => {
+                        if (s.name.toLowerCase().includes(query) || s.text.toLowerCase().includes(query) || sg.name.toLowerCase().includes(query)) {
+                            count++;
+                            resultsContainer.innerHTML += `
+                                <button onclick="displayPrayer('${s.id}', true)" class="w-full bg-slate-900 border border-slate-800 p-3.5 rounded-xl text-left hover:border-slate-700 transition-all">
+                                    <p class="text-[10px] text-amber-500 font-bold tracking-wider uppercase">${g.name} &middot; ${sg.name}</p>
+                                    <p class="text-sm font-semibold text-slate-200 mt-0.5">${s.name}</p>
+                                    <p class="text-xs text-slate-400 line-clamp-1 mt-1 font-serif italic">"${s.text}"</p>
+                                </button>
+                            `;
+                        }
+                    });
+                });
+            });
+
+            if (count === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="text-center py-8 text-slate-500 text-sm">
+                        <i class="fa-solid fa-ban text-2xl mb-2 block text-slate-600"></i>
+                        No explicit matches found for that term. Try 'NSFAS', 'job', or 'hope'.
+                    </div>
+                `;
+            }
+
+            switchView('searchResultsView');
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            if (currentTier1) selectTier1(currentTier1.id); else renderTier1();
+        }
+
+        // Native Accessibility Text-to-Speech Engine
+        function toggleSpeech() {
+            if (!currentSelectedPrayer) return;
+
+            if (isPlaying) {
+                stopSpeech();
+            } else {
+                const plainText = document.getElementById('prayerText').innerText;
+                utterance = new SpeechSynthesisUtterance(plainText);
+                
+                // Configured slightly slower for intentional, spoken contemplation
+                utterance.rate = 0.82; 
+                utterance.pitch = 1.0;
+
+                utterance.onend = () => { resetAudioUI(); };
+                utterance.onerror = () => { resetAudioUI(); };
+
+                document.getElementById('playIcon').className = "fa-solid fa-stop";
+                document.getElementById('audioStatus').innerText = "Playing Audio Prayer...";
+                document.getElementById('audioStatus').classList.add('text-amber-400');
+                isPlaying = true;
+                synth.speak(utterance);
+            }
+        }
+
+        function stopSpeech() {
+            if (synth.speaking) {
+                synth.cancel();
+            }
+            resetAudioUI();
+        }
+
+        function resetAudioUI() {
+            document.getElementById('playIcon').className = "fa-solid fa-play ml-0.5";
+            document.getElementById('audioStatus').innerText = "Listen to Audio Prayer";
+            document.getElementById('audioStatus').classList.remove('text-amber-400');
+            isPlaying = false;
+        }
+    </script>
+</body>
+</html>
